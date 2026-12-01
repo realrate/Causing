@@ -1,44 +1,59 @@
-## Installing for Development
+<p align="center">
+  <a href="https://github.com/realrate/Causing"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/realrate/Causing/raw/develop/images_readme/causing_logo_dark.svg">
+    <img src="https://github.com/realrate/Causing/raw/develop/images_readme/causing_logo.svg" alt="Causing" width="360">
+  </picture></a>
+</p>
 
-It is recommended to use a virtual environment:
+# Contributing to Causing
+
+[← Back to Causing](https://github.com/realrate/Causing#contributing)
+
+Contributions are welcome — bug reports, ideas, and pull requests alike. Please open an
+[issue](https://github.com/realrate/Causing/issues) to discuss larger changes first. Every pull request
+runs the linters and checks that the example outputs stay exactly the same.
+
+## Development setup
+
+All commands are executed in the repository's root directory. It is recommended to use a virtual
+environment:
 
 ```sh
-# create virtualenv in .venv dir
 python -m venv .venv
-# active venv (run each time after opening a new shell)
-source .venv/bin/activate
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"          # causing plus the development tools
 ```
 
-Then install causing including it's dependencies by executing `pip -e .`. All
-these command must be executed inside the repository's root directory.
+## Everyday commands
 
-## Linting and Hooks
+| Task | Command |
+| --- | --- |
+| Run the unit tests | `make test` |
+| Run all examples and check that their outputs are unchanged | `make verify-output` |
+| Run the linters on changed files | `make lint` |
+| Run the linters on all files | `make lint-all` |
+| Run a single example | `python -m causing.examples education` |
 
-This repo uses [pre-commit](https://pre-commit.com) to manage linting and
-pre-commit hooks. The list of all configured linters is found in
-[.pre-commit-config.yaml](../.pre-commit-config.yaml).
+The examples are `example`, `example2`, `example3`, `education` and `heaviside`
+(see [causing/examples/models.py](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py)).
+Their results are written to the `output` folder; `make verify-output` fails if any number changes.
 
-### Install pre-commit hook
+## Linting and hooks
 
-To prevent you from committing files that violate the linting rules, you should
-install the git pre-commit hook after cloning the repository. This is done by
-executing
+This repository uses [pre-commit](https://pre-commit.com) to manage linting and pre-commit hooks. The
+configured linters are listed in
+[.pre-commit-config.yaml](https://github.com/realrate/Causing/blob/develop/.pre-commit-config.yaml).
+To prevent committing files that violate the linting rules, install the git hook once after cloning:
 
-```
+```sh
 pre-commit install
 ```
 
-### Run Linter/Fixes Across All Files
+## Pull requests
 
-```
-pre-commit run --all-files
-```
+1. Fork the repository and create a branch from `develop`.
+2. Add a test for your change — ideally one that fails without it.
+3. Make sure `make test`, `make verify-output` and `make lint-all` pass.
+4. Open a pull request against `develop` with a short description of the problem and the fix.
 
-## Running the Examples
-
-The examples can be run using the `examples` module by giving the example name as parameter.
-
-```
-python -m examples example
-python -m examples education
-```
+[← Back to Causing](https://github.com/realrate/Causing#contributing)
