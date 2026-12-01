@@ -70,7 +70,7 @@ class TestReadmeQuickstart(unittest.TestCase):
     def test_quickstart_runs(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         match = re.search(r"## Quickstart.*?```python\n(.*?)```", readme, re.S)
-        self.assertIsNotNone(match, "no python quickstart block found in README.md")
+        assert match is not None, "no python quickstart block found in README.md"
         code = match.group(1)
         local_csv = (
             ROOT / "causing" / "examples" / "input" / "education.csv"
@@ -79,7 +79,7 @@ class TestReadmeQuickstart(unittest.TestCase):
         # do not write graph files in the test
         code = code.replace("causing.graph.create_graphs(", "list(")
         code = re.sub(r', Path\("output"\)\)', ")", code)
-        namespace = {}
+        namespace: dict = {}
         exec(compile(code, "README quickstart", "exec"), namespace)
         effects = namespace["effects"]
         # observation no. 164 as described below the quickstart

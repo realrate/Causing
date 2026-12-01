@@ -148,7 +148,8 @@ class TestKnownIssues(unittest.TestCase):
         m, xdat = simple_model()
         with tempfile.TemporaryDirectory() as tmp:
             cg.create_graphs(
-                cg.annotated_graphs(m, m.calc_effects(xdat), ids=["0"]), tmp + "/graphs"
+                cg.annotated_graphs(m, m.calc_effects(xdat), ids=["0"]),
+                tmp + "/graphs",  # type: ignore[arg-type]
             )
 
 
