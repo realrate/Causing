@@ -38,6 +38,21 @@ The examples are `example`, `example2`, `example3`, `education` and `heaviside`
 (see [causing/examples/models.py](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py)).
 Their results are written to the `output` folder; `make verify-output` fails if any number changes.
 
+## Golden tests
+
+`tests/test_golden.py` checks that every change reproduces the stored reference results in
+`tests/golden/` — the effects of all examples plus further cases (Max/Min with many arguments, erf,
+piecewise functions, parameters, long latent chains, a larger synthetic model) and the generated DOT
+text. By default the numbers must agree to a relative tolerance of 1e-12. For refactorings, require
+bit-identical results:
+
+```sh
+CAUSING_GOLDEN_EXACT=1 python -m unittest tests.test_golden
+```
+
+Only if a change is *meant* to alter the results, regenerate the references with
+`python -m tests.make_golden` and explain the differences in the pull request.
+
 ## Linting and hooks
 
 This repository uses [pre-commit](https://pre-commit.com) to manage linting and pre-commit hooks. The

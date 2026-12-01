@@ -1,0 +1,92 @@
+"""Edge cases of the model: input checks and documented known issues."""
+
+import re
+import unittest
+from pathlib import Path
+
+import numpy as np
+from sympy import symbols
+
+from causing.model import Model
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestEffectsBasics(unittest.TestCase):
+    def test_effects_of_linear_chain(self):
+        X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
+        m = Model(xvars=[X1], yvars=[Y1, Y2], equations=(3 * X1, Y1 + 1), final_var=Y2)
+        xdat = np.array([[0.0, 1.0, 2.0]])
+        e = m.calc_effects(xdat)
+        np.testing.assert_allclose(e["xnodeeffects"][0], [-3.0, 0.0, 3.0])
+        np.testing.assert_allclose(e["ynodeeffects"][1], [-3.0, 0.0, 3.0])
+
+    def test_variable_without_path_to_final_var_has_no_effect(self):
+        X1, X2, Y1, Y2 = symbols(["X1", "X2", "Y1", "Y2"])
+        m = Model(xvars=[X1, X2], yvars=[Y1, Y2], equations=(X1, 2 * X2), final_var=Y1)
+        e = m.calc_effects(np.array([[1.0, 2.0], [3.0, 4.0]]))
+        self.assertTrue(np.all(np.isnan(e["xnodeeffects"][1])))
+
+    def test_benchmark_against_given_means(self):
+        X1, Y1 = symbols(["X1", "Y1"])
+        m = Model(xvars=[X1], yvars=[Y1], equations=(2 * X1,), final_var=Y1)
+        e = m.calc_effects(
+            np.array([[5.0]]), xdat_mean=np.array([4.0]), yhat_mean=np.array([8.0])
+        )
+        np.testing.assert_allclose(e["xnodeeffects"][0], [2.0])
+
+    def test_nan_input_gives_nan_effects_for_that_observation(self):
+        X1, Y1 = symbols(["X1", "Y1"])
+        m = Model(xvars=[X1], yvars=[Y1], equations=(2 * X1,), final_var=Y1)
+        e = m.calc_effects(
+            np.array([[1.0, np.nan, 3.0]]),
+            xdat_mean=np.array([2.0]),
+            yhat_mean=np.array([4.0]),
+        )
+        self.assertTrue(np.isnan(e["xnodeeffects"][0][1]))
+        self.assertAlmostEqual(e["xnodeeffects"][0][2], 2.0)
+
+
+class TestKnownIssues(unittest.TestCase):
+    """Wrong inputs that currently pass silently; planned: clear error messages (2.6.0)."""
+
+    @unittest.expectedFailure
+    def test_fewer_equations_than_yvars_raises(self):
+        X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
+        with self.assertRaises(ValueError):
+            Model(xvars=[X1], yvars=[Y1, Y2], equations=(X1,), final_var=Y2)
+
+    @unittest.expectedFailure
+    def test_equations_not_in_topological_order_raise(self):
+        X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
+        with self.assertRaises(ValueError):
+            m = Model(xvars=[X1], yvars=[Y1, Y2], equations=(Y2 + 1, X1), final_var=Y1)
+            m.compute(np.array([[1.0, 2.0]]))
+
+
+class TestReadmeQuickstart(unittest.TestCase):
+    """The quickstart in README.md must run (with the data file of the repository)."""
+
+    def test_quickstart_runs(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        match = re.search(r"## Quickstart.*?```python\n(.*?)```", readme, re.S)
+        self.assertIsNotNone(match, "no python quickstart block found in README.md")
+        code = match.group(1)
+        local_csv = (
+            ROOT / "causing" / "examples" / "input" / "education.csv"
+        ).as_posix()
+        code = re.sub(r'url = "[^"]*"', f'url = "{local_csv}"', code)
+        # do not write graph files in the test
+        code = code.replace("causing.graph.create_graphs(", "list(")
+        code = re.sub(r', Path\("output"\)\)', ")", code)
+        namespace = {}
+        exec(compile(code, "README quickstart", "exec"), namespace)
+        effects = namespace["effects"]
+        # observation no. 164 as described below the quickstart
+        self.assertAlmostEqual(effects["xnodeeffects"][0][164], 0.529, places=3)
+        self.assertAlmostEqual(effects["xnodeeffects"][1][164], -0.992, places=3)
+        self.assertAlmostEqual(effects["ynodeeffects"][1][164], -0.463, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()
