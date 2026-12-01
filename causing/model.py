@@ -67,9 +67,9 @@ class Model:
                 f"{len(self.equations)} equations given for {len(self.yvars)} yvars, "
                 "provide exactly one equation per y variable"
             )
-        for name, names in (("xvars", self.xvars), ("yvars", self.yvars)):
-            if len(set(names)) != len(names):
-                raise ValueError(f"duplicate variable names in {name}")
+        for label, var_list in (("xvars", self.xvars), ("yvars", self.yvars)):
+            if len(set(var_list)) != len(var_list):
+                raise ValueError(f"duplicate variable names in {label}")
         if set(self.xvars) & set(self.yvars):
             raise ValueError(
                 f"variables used as xvar and yvar: {sorted(set(self.xvars) & set(self.yvars))}"
@@ -79,14 +79,14 @@ class Model:
         known = set(self.xvars) | set(self.yvars) | set(self.parameters)
         computed: set[str] = set()
         for yvar, eq in zip(self.yvars, self.equations):
-            names = {str(sym) for sym in eq.free_symbols}
-            unknown = names - known
+            symbols_used: set[str] = {str(sym) for sym in eq.free_symbols}
+            unknown = symbols_used - known
             if unknown:
                 raise ValueError(
                     f"equation for {yvar} uses unknown symbols {sorted(unknown)}, "
                     "declare them as xvars, yvars or parameters"
                 )
-            later = (names & set(self.yvars)) - computed
+            later = (symbols_used & set(self.yvars)) - computed
             if later:
                 raise ValueError(
                     f"equation for {yvar} uses {sorted(later)} before they are computed, "
