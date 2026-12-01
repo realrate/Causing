@@ -10,7 +10,7 @@ from sympy import symbols
 
 from causing.model import Model
 
-data_path = Path(__file__.split("causing")[0]) / "causing" / "examples" / "input"
+data_path = Path(__file__).parent / "input"
 
 
 def example():

@@ -117,6 +117,14 @@ class TestRemoveNodeKeepEdges(unittest.TestCase):
 
 @unittest.skipUnless(HAS_DOT, "Graphviz 'dot' not installed")
 class TestCreateGraphs(unittest.TestCase):
+    def test_accepts_str_path(self):
+        m, xdat = simple_model()
+        with tempfile.TemporaryDirectory() as tmp:
+            cg.create_graphs(
+                cg.annotated_graphs(m, m.calc_effects(xdat), ids=["0"]), tmp + "/graphs"
+            )
+            self.assertTrue((Path(tmp) / "graphs" / "IME_0.svg").exists())
+
     def test_writes_svg_and_dot(self):
         m, xdat = simple_model()
         effects = m.calc_effects(xdat)
@@ -141,16 +149,6 @@ class TestKnownIssues(unittest.TestCase):
         xdat = np.array([[3.0, 3.0], [1.0, 1.0]])
         g = next(iter(cg.annotated_graphs(m, m.calc_effects(xdat))))
         cg.graph_to_dot(g)
-
-    @unittest.expectedFailure
-    @unittest.skipUnless(HAS_DOT, "Graphviz 'dot' not installed")
-    def test_create_graphs_accepts_str_path(self):
-        m, xdat = simple_model()
-        with tempfile.TemporaryDirectory() as tmp:
-            cg.create_graphs(
-                cg.annotated_graphs(m, m.calc_effects(xdat), ids=["0"]),
-                tmp + "/graphs",  # type: ignore[arg-type]
-            )
 
 
 if __name__ == "__main__":

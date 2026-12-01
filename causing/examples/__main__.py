@@ -38,6 +38,7 @@ graphs = m.calc_effects(xdat)
 
 # Print json output
 output_dir = Path("output") / model_name
+output_dir.mkdir(parents=True, exist_ok=True)
 dump_json(round_sig_recursive(graphs, 6), output_dir / "graphs.json")
 
 # Draw graphs

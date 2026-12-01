@@ -2,7 +2,7 @@
 """Create direct, total and mediation Graphviz graph from dot_str"""
 import re
 import subprocess
-from typing import Iterable
+from typing import Iterable, Union
 from itertools import chain
 from pathlib import Path
 from functools import cache
@@ -187,7 +187,10 @@ def graph_to_dot(
     return dot_str
 
 
-def create_graphs(graphs: Iterable[networkx.DiGraph], output_dir: Path, **kwargs):
+def create_graphs(
+    graphs: Iterable[networkx.DiGraph], output_dir: Union[Path, str], **kwargs
+):
+    output_dir = Path(output_dir)
     for g in graphs:
         filename = f"IME_{g.graph['id']}.svg"
         print("Create", filename)

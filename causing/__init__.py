@@ -3,8 +3,15 @@
 
 # flake8: noqa
 
+from importlib.metadata import PackageNotFoundError, version
+
 # public Causing API
 from causing.model import Model
+
+try:
+    __version__ = version("causing")
+except PackageNotFoundError:  # running from a source checkout without installation
+    __version__ = "unknown"
 
 
 def create_indiv(m: Model, xdat, show_nr_indiv: int) -> dict:
