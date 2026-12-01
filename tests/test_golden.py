@@ -32,6 +32,7 @@ def canonical(dots):
 
 class TestGolden(unittest.TestCase):
     maxDiff = None
+    dots: dict = {}
 
     @classmethod
     def setUpClass(cls):
