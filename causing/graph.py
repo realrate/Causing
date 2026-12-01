@@ -141,6 +141,8 @@ GRAPH_OPTIONS_STR = """
     node [style="filled,rounded"]
     node [shape=box]
     node [color="#444444"]
+    node [fontname="Helvetica"]
+    edge [fontname="Helvetica" fontcolor="#333333"]
     ratio="compress"
     size="8,10"
 """
@@ -190,7 +192,7 @@ def graph_to_dot(
         penwidth = color(data["effect"], max_val, palette=pen_width_palette)
         dot_str += (
             f'    "{_quote(from_node)}" -> "{_quote(to_node)}" '
-            f'[label="{eff_str}" color="{col_str}" penwidth="{penwidth}", '
+            f'[label=" {eff_str}" color="{col_str}" penwidth="{penwidth}", '
             f"arrowsize=0.5]\n"
         )
 
