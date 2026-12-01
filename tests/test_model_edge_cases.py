@@ -47,21 +47,51 @@ class TestEffectsBasics(unittest.TestCase):
         self.assertAlmostEqual(e["xnodeeffects"][0][2], 2.0)
 
 
-class TestKnownIssues(unittest.TestCase):
-    """Wrong inputs that currently pass silently; planned: clear error messages (2.6.0)."""
+class TestInputChecks(unittest.TestCase):
+    """Inconsistent model definitions raise a clear ValueError (since 2.6.0)."""
 
-    @unittest.expectedFailure
     def test_fewer_equations_than_yvars_raises(self):
         X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
         with self.assertRaises(ValueError):
             Model(xvars=[X1], yvars=[Y1, Y2], equations=(X1,), final_var=Y2)
 
-    @unittest.expectedFailure
     def test_equations_not_in_topological_order_raise(self):
         X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
         with self.assertRaises(ValueError):
             m = Model(xvars=[X1], yvars=[Y1, Y2], equations=(Y2 + 1, X1), final_var=Y1)
             m.compute(np.array([[1.0, 2.0]]))
+
+    def test_unknown_symbol_raises(self):
+        X1, Y1, Z = symbols(["X1", "Y1", "Z"])
+        with self.assertRaisesRegex(ValueError, "unknown symbols"):
+            Model(xvars=[X1], yvars=[Y1], equations=(X1 + Z,), final_var=Y1)
+
+    def test_final_var_must_be_yvar(self):
+        X1, Y1 = symbols(["X1", "Y1"])
+        with self.assertRaisesRegex(ValueError, "final_var"):
+            Model(xvars=[X1], yvars=[Y1], equations=(X1,), final_var=X1)
+
+    def test_unknown_parameter_override_raises(self):
+        X1, Y1, a = symbols(["X1", "Y1", "a"])
+        m = Model(
+            xvars=[X1],
+            yvars=[Y1],
+            equations=(a * X1,),
+            final_var=Y1,
+            parameters={"a": 2.0},
+        )
+        np.testing.assert_allclose(
+            m.compute(np.array([[1.0]]), parameters={"a": 3.0}), [[3.0]]
+        )
+        with self.assertRaisesRegex(ValueError, "unknown parameters"):
+            m.compute(np.array([[1.0]]), parameters={"b": 1.0})
+
+    def test_constant_equation_as_python_number(self):
+        X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
+        m = Model(xvars=[X1], yvars=[Y1, Y2], equations=(5, Y1 + X1), final_var=Y2)
+        np.testing.assert_allclose(
+            m.compute(np.array([[1.0, 2.0]])), [[5.0, 5.0], [6.0, 7.0]]
+        )
 
 
 class TestReadmeQuickstart(unittest.TestCase):

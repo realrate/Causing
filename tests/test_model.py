@@ -229,9 +229,8 @@ class TestModelEdgeCases(unittest.TestCase):
 
         Note: Constant equations (plain numbers) are not well-supported in the current
         implementation and should be expressed as symbolic constants or parameters.
-        This test is skipped for now.
+        Plain numbers as equations are supported since 2.6.0.
         """
-        self.skipTest("Constant equations not supported in current implementation")
 
         X1, Y1, Y2 = symbols(["X1", "Y1", "Y2"])
 

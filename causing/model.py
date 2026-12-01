@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Sequence, Callable
+from typing import Callable, Optional, Sequence
 from functools import cached_property, reduce
 import networkx
 
@@ -39,72 +39,117 @@ class Model:
 
         self.mdim = len(self.xvars)
         self.ndim = len(self.yvars)
+        # plain numbers are allowed as constant equations
+        self.equations = tuple(
+            sympy.sympify(eq) if isinstance(eq, (int, float)) else eq
+            for eq in self.equations
+        )
+        self._check_inputs()
 
+        # Build the graph in a fixed order (x variables, then y variables), so that
+        # the generated graphs do not depend on Python's hash randomization.
+        position = {var: i for i, var in enumerate(self.vars)}
         self.graph = networkx.DiGraph()
         for yvar, eq in zip(self.yvars, self.equations):
-            if isinstance(eq, (float, int)):
-                continue
-            for sym in eq.free_symbols:
-                if str(sym) in self.parameters:
-                    continue
-                self.graph.add_edge(str(sym), yvar)
+            names = {str(sym) for sym in eq.free_symbols} - set(self.parameters)
+            for name in sorted(
+                names, key=lambda n: (position.get(n, len(position)), n)
+            ):
+                self.graph.add_edge(name, yvar)
         for var in self.vars:
             self.graph.add_node(var)
         self.trans_graph = networkx.transitive_closure(self.graph, reflexive=True)
 
-    @np.errstate(all="raise")
+    def _check_inputs(self) -> None:
+        """Raise ValueError for inconsistent model definitions."""
+        if len(self.equations) != len(self.yvars):
+            raise ValueError(
+                f"{len(self.equations)} equations given for {len(self.yvars)} yvars, "
+                "provide exactly one equation per y variable"
+            )
+        for name, names in (("xvars", self.xvars), ("yvars", self.yvars)):
+            if len(set(names)) != len(names):
+                raise ValueError(f"duplicate variable names in {name}")
+        if set(self.xvars) & set(self.yvars):
+            raise ValueError(
+                f"variables used as xvar and yvar: {sorted(set(self.xvars) & set(self.yvars))}"
+            )
+        if self.final_var not in self.yvars:
+            raise ValueError(f"final_var {self.final_var!r} must be one of the yvars")
+        known = set(self.xvars) | set(self.yvars) | set(self.parameters)
+        computed: set[str] = set()
+        for yvar, eq in zip(self.yvars, self.equations):
+            names = {str(sym) for sym in eq.free_symbols}
+            unknown = names - known
+            if unknown:
+                raise ValueError(
+                    f"equation for {yvar} uses unknown symbols {sorted(unknown)}, "
+                    "declare them as xvars, yvars or parameters"
+                )
+            later = (names & set(self.yvars)) - computed
+            if later:
+                raise ValueError(
+                    f"equation for {yvar} uses {sorted(later)} before they are computed, "
+                    "give the equations in topological order (order of computation)"
+                )
+            computed.add(yvar)
+
+    @np.errstate(all="raise", under="ignore")
     def compute(
         self,
-        xdat: np.array,
-        fixed_yval: np.array = None,
-        fixed_yind: int = None,
-        fixed_from_ind: int = None,
-        fixed_to_yind: int = None,
-        fixed_vals: list = None,
-        parameters: dict[str, float] = {},
-    ) -> np.array:
-        """Compute y values for given x values (Optimized Version)
-        xdat: m rows, tau columns
-        returns: n rows, tau columns
-        """
+        xdat: np.ndarray,
+        fixed_yval: Optional[np.ndarray] = None,
+        fixed_yind: Optional[int] = None,
+        fixed_from_ind: Optional[int] = None,
+        fixed_to_yind: Optional[int] = None,
+        fixed_vals: Optional[np.ndarray] = None,
+        parameters: Optional[dict[str, float]] = None,
+    ) -> np.ndarray:
+        """Compute the y values for the given x values.
 
+        xdat: m rows (one per x variable), tau columns (one per observation)
+        returns: n rows (one per y variable), tau columns
+
+        `parameters` overrides the default parameter values of the model.
+        The `fixed_*` arguments are used internally to hold single variables fixed.
+        """
         assert xdat.ndim == 2, f"xdat must be m*tau (is {xdat.ndim}-dimensional)"
         assert xdat.shape[0] == self.mdim, f"xdat must be m*tau (is {xdat.shape})"
         tau = xdat.shape[1]
-        parameters = self.parameters | parameters
+        unknown_parameters = set(parameters or {}) - set(self.parameters)
+        if unknown_parameters:
+            raise ValueError(
+                f"unknown parameters {sorted(unknown_parameters)}, "
+                f"the model has {sorted(self.parameters)}"
+            )
+        parameters = self.parameters | (parameters or {})
+        parameter_values = list(parameters.values())
 
-        # Use np.full for clarity and potential small performance gain
         yhat = np.full((self.ndim, tau), np.nan)
+        # Inputs of all equations: x rows followed by y rows. y rows are filled in
+        # as they are computed; rows not yet computed stay NaN.
+        inputs = np.vstack([xdat, yhat])
 
         for i, eq in enumerate(self._model_lam):
-
             if fixed_yind == i:
                 yhat[i, :] = fixed_yval
-            else:
-                # 1. Build inputs (Vectorized)
-                # Use np.vstack for efficient vertical stacking.
-                # `yhat` will have NaNs for unsolved variables, which is correct.
-                eq_inputs = np.vstack([xdat, yhat])
+                inputs[self.mdim + i, :] = yhat[i, :]
+                continue
 
-                # 2. Apply fixed values if needed (Vectorized)
+            if fixed_to_yind == i:
+                # hold one input fixed for this equation only
+                saved_row = inputs[fixed_from_ind, :].copy()
+                inputs[fixed_from_ind, :] = fixed_vals
+            try:
+                yhat[i, :] = eq(*inputs, *parameter_values)
+            except Exception as e:
+                raise NumericModelError(
+                    f"Failed to compute model value for yvar {self.yvars[i]}: {e}"
+                ) from e
+            finally:
                 if fixed_to_yind == i:
-                    # Directly modify the correct "row" in the input matrix.
-                    # This is much cleaner and faster.
-                    eq_inputs[fixed_from_ind, :] = fixed_vals
-
-                # 3. Evaluate equation (Vectorized)
-                try:
-                    np.seterr(under="ignore")
-
-                    # This is the core optimization. We unpack the rows of `eq_inputs`
-                    # as separate arguments into the lambdified function. NumPy will
-                    # then compute the results for all `tau` columns at once.
-                    yhat[i, :] = eq(*eq_inputs, *parameters.values())
-
-                except Exception as e:
-                    raise NumericModelError(
-                        f"Failed to compute model value for yvar {self.yvars[i]}: {e}"
-                    ) from e
+                    inputs[fixed_from_ind, :] = saved_row
+            inputs[self.mdim + i, :] = yhat[i, :]
 
         return yhat
 

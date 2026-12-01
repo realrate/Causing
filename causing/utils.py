@@ -25,9 +25,6 @@ def round_sig_recursive(x, sig=2):
         return x.__class__(round_sig_recursive(value, sig) for value in x)
     if isinstance(x, (float, np.ndarray)):
         return round_sig(x, sig)
-    # avoid importing pytorch for isinstance check
-    if type(x).__name__ == "Tensor":
-        return x.apply_(lambda x: round_sig(x, sig))
     # avoid importing pandas for isinstance check
     if type(x).__name__ == "DataFrame":
         return x.apply(lambda x: round_sig(x, sig))
@@ -42,8 +39,7 @@ class MatrixEncoder(json.JSONEncoder):
             return int(obj)
         if isinstance(obj, np.floating):
             return float(obj)
-        # avoid importing pytorch for isinstance check
-        if isinstance(obj, np.ndarray) or type(obj).__name__ == "Tensor":
+        if isinstance(obj, np.ndarray):
             return obj.tolist()
         # avoid importing pandas for isinstance check
         if type(obj).__name__ == "DataFrame":
@@ -52,7 +48,7 @@ class MatrixEncoder(json.JSONEncoder):
 
 
 def dump_json(data, filename, allow_nan=True):
-    with open(filename, "w") as f:
+    with open(filename, "w", encoding="utf-8") as f:
         json.dump(
             data, f, sort_keys=True, indent=4, cls=MatrixEncoder, allow_nan=allow_nan
         )

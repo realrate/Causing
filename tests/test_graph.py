@@ -138,17 +138,53 @@ class TestCreateGraphs(unittest.TestCase):
             self.assertIn("<svg", (out / "IME_0.svg").read_text())
 
 
-class TestKnownIssues(unittest.TestCase):
-    """Known shortcomings, documented by tests. They are fixed in a later release; then the
-    expectedFailure marker must be removed (the test runner reports 'unexpected success')."""
+class TestRobustness(unittest.TestCase):
+    """Cases that crashed before 2.6.0."""
 
-    @unittest.expectedFailure
     def test_graph_with_all_effects_zero(self):
-        # an observation exactly at the mean has only zero effects -> division by zero in color()
+        # an observation exactly at the mean has only zero effects
         m, _ = simple_model()
         xdat = np.array([[3.0, 3.0], [1.0, 1.0]])
         g = next(iter(cg.annotated_graphs(m, m.calc_effects(xdat))))
-        cg.graph_to_dot(g)
+        self.assertIn('fillcolor="#EEEEEE"', cg.graph_to_dot(g))
+
+    def test_empty_graph(self):
+        g = networkx.DiGraph()
+        self.assertEqual(cg.graph_to_dot(g, graph_options_str=""), "digraph {}")
+
+    @unittest.skipUnless(HAS_DOT, "Graphviz 'dot' not installed")
+    def test_quotes_in_labels_give_valid_dot(self):
+        m, xdat = simple_model()
+        effects = m.calc_effects(xdat)
+        g = next(
+            iter(cg.annotated_graphs(m, effects, node_labels={"X1": 'Income "net"'}))
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            cg.save_graph(Path(tmp) / "g.svg", cg.graph_to_dot(g))
+            self.assertIn("Income", (Path(tmp) / "g.svg").read_text())
+
+
+class TestDeterministicOrder(unittest.TestCase):
+    def test_dot_text_does_not_depend_on_hash_seed(self):
+        import subprocess
+        import sys
+
+        code = (
+            "import causing.graph as cg; from causing.examples import models; "
+            "m, x = models.example(); e = m.calc_effects(x); "
+            "print(cg.graph_to_dot(next(iter(cg.annotated_graphs(m, e)))))"
+        )
+        outputs = {
+            subprocess.run(
+                [sys.executable, "-c", code],
+                capture_output=True,
+                text=True,
+                check=True,
+                env={**__import__("os").environ, "PYTHONHASHSEED": seed},
+            ).stdout
+            for seed in ("1", "2", "3")
+        }
+        self.assertEqual(len(outputs), 1)
 
 
 if __name__ == "__main__":
