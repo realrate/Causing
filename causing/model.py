@@ -206,7 +206,10 @@ class Model:
         # arguments, np.maximum only two: a third positional argument is its
         # `out` array, so Max(a, b, c) silently became max(a, b) (and overwrote
         # c). Reduce pairwise over all arguments instead.
-        custom_modules = [{"vectorized_max": _vectorized_max}, "numpy"]
+        # "scipy" (before "numpy") supplies vectorized special functions such as
+        # erf (used by the Bachelier / normal-CDF LLPO nodes); numpy has no erf and
+        # falls back to a scalar that crashes in the vectorized compute.
+        custom_modules = [{"vectorized_max": _vectorized_max}, "scipy", "numpy"]
 
         for i, eq in enumerate(self.equations):
             # Replace sympy.Max with our placeholder
