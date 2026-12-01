@@ -1,142 +1,312 @@
-# Causing: CAUSal INterpretation using Graphs
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/realrate/Causing/raw/develop/images_readme/causing_logo_dark.svg">
+    <img src="https://github.com/realrate/Causing/raw/develop/images_readme/causing_logo.svg" alt="Causing: CAUSal INterpretation using Graphs" width="600">
+  </picture>
+</p>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.7](https://img.shields.io/badge/python-3.7-blue.svg)](https://www.python.org/)
+<p align="center">
+  <a href="https://pypi.org/project/causing/"><img src="https://img.shields.io/pypi/v/causing.svg" alt="PyPI version"></a>
+  <a href="https://pypi.org/project/causing/"><img src="https://img.shields.io/pypi/pyversions/causing.svg" alt="Python versions"></a>
+  <a href="https://pepy.tech/project/causing"><img src="https://static.pepy.tech/badge/causing" alt="Total downloads"></a>
+  <a href="https://pepy.tech/project/causing"><img src="https://static.pepy.tech/badge/causing/month" alt="Downloads per month"></a>
+  <a href="https://github.com/realrate/Causing/stargazers"><img src="https://img.shields.io/github/stars/realrate/Causing" alt="GitHub stars"></a>
+  <a href="https://github.com/realrate/Causing/blob/develop/LICENSE.md"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+</p>
 
-_Causing is a multivariate graphical analysis tool helping you to interpret the causal
-effects of a given equation system._ 
+<p align="center">
+  <a href="#installation"><b>Installation</b></a> ·
+  <a href="#quickstart"><b>Quickstart</b></a> ·
+  <a href="#examples"><b>Examples</b></a> ·
+  <a href="https://youtu.be/GJLsjSZOk2w"><b>Video</b></a> ·
+  <a href="#publications"><b>Publications</b></a> ·
+  <a href="#citation"><b>Citation</b></a>
+</p>
 
-Get a nice colored graph and immediately understand the causal effects between the variables.
+<h3 align="center">Explain why each observation differs from the average — as a colored causal graph.</h3>
 
-**Input:** You simply have to put in a dataset and provide an equation system in form of a
-python function. The endogenous variables on the left-hand side are assumed to be caused by
-the variables on the right-hand side of the equation. Thus, you provide the causal structure
-in form of a directed acyclic graph (DAG).
+<p align="center">
+  <img src="https://github.com/realrate/Causing/raw/develop/images_readme/causing_hero.svg" alt="Step 1: write your model as two equations (education depends on the father's education, the wage on education and ability) and add data of 17,919 young U.S. workers. Step 2: Causing draws a colored graph explaining why one worker earns less than average." width="100%">
+</p>
 
-**Output:** As an output, you will get a colored graph of quantified effects acting between
-the model variables. You can immediately interpret mediation chains for every
-individual observation - even for highly complex nonlinear systems.
+<p align="center"><b>Why does this worker earn less than average? A low test score outweighs a well-educated father.</b></p>
 
-Here is a table relating Causing to other approaches:
+**Causing is a multivariate graphical analysis tool for Python that explains the causal effects of a given
+equation system.** For every single observation it shows how much each variable contributes to the outcome
+— and through which paths. You get one colored graph of total and mediation effects per observation, even
+for highly nonlinear systems.
 
-Causing is | Causing is NOT
---- | ---
-✅ causal model given | ❌ causal search
-✅ DAG directed acyclic graph | ❌ cyclic, undirected, or bidirected graph
-✅ latent variables | ❌ just observed / manifest variables
-✅ individual effects | ❌ just average effects
-✅ direct, total, and mediation effects | ❌ just total effects
-✅ structural model | ❌ reduced model
-✅ small and big data | ❌ big data requirement
-✅ graphical results | ❌ just numerical results
-✅ XAI explainable AI | ❌ black box neural network
+- **Input:** a dataset and an equation system in the form of SymPy equations. The variables on the
+  left-hand side are caused by the variables on the right-hand side — you provide the causal structure as a
+  directed acyclic graph (DAG).
+- **Output:** a colored graph of quantified effects between the model variables: green pushes the result
+  up, red pushes it down, grey means a small effect, and the thickness shows how strongly.
 
-The Causing approach is quite flexible. It can be applied to highly latent models with many of the modeled endogenous variables being unobserved. Exogenous variables are assumed to be observed and deterministic. The most severe restriction certainly is that you need to specify the causal model / causal ordering. 
+## Why Causing?
 
-## Causal Effects
+<table>
+<tr>
+<td width="50%" valign="top">
+<h3>🎯 Individual effects</h3>
+<p>Not just averages: every observation gets its own explanation — a company, a customer, a patient.</p>
+</td>
+<td width="50%" valign="top">
+<h3>🔀 Total and mediation effects</h3>
+<p>One graph shows the overall effect of each variable <em>and</em> how it flows through the intermediate variables to the outcome.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>🧮 Nonlinear and latent</h3>
+<p>Works with any equation system SymPy can express — including <code>Max</code>, <code>Min</code>, <code>exp</code> or <code>erf</code> — and with unobserved variables.</p>
+</td>
+<td valign="top">
+<h3>🔍 Transparent by construction</h3>
+<p>A white-box structural model instead of a black box: explainable AI (XAI) that is easy to communicate to decision makers and regulators.</p>
+</td>
+</tr>
+<tr>
+<td valign="top">
+<h3>⚡ Lightweight</h3>
+<p>Built on the standard scientific Python stack (NumPy, SciPy, SymPy), graphs via Graphviz. No deep-learning framework, no GPU.</p>
+</td>
+<td valign="top">
+<h3>🏭 Proven in practice</h3>
+<p>The engine behind RealRate's AI-based financial strength ratings of insurance companies, published in a peer-reviewed journal and a Springer volume (see <a href="#publications">Publications</a>).</p>
+</td>
+</tr>
+</table>
 
-Causing combines total effects and mediation effects in one single graph that is easy to explain. 
+<p align="center"><b>🏆 3rd place, Responsible AI Development Tools — Global PyTorch Summer Hackathon 2020</b> (see <a href="#award">Award</a>)</p>
 
-The total effects of a variable on the final variable are shown in the corresponding nodes of the graph. The total effects are split up over their outgoing edges, yielding the mediation effects shown on the edges. Just education has more than one outgoing edge to be interpreted in this way.
+## Installation
 
-The effects differ from individual to individual. To emphasize  this, we talk about individual effects. And the corresponding graph, combining total and mediation effects is called the Individual  Mediation Effects (IME) graph. 
+```sh
+pip install causing        # or: uv add causing
+```
 
-## Software
+Causing requires Python 3.9 or newer. To draw the graphs, [Graphviz](https://graphviz.org/download/) must be
+installed (e.g. `apt install graphviz`, `brew install graphviz` or `conda install graphviz`).
 
-Causing is free software written in _Python 3_. Graphs are generated using _Graphviz_. See dependencies in [setup.py](setup.py). Causing is available under MIT license. See [LICENSE](LICENSE.md "LICENSE").
+## Quickstart
 
-The software is developed by RealRate, an AI rating agency aiming to re-invent the rating market by using AI, interpretability, and avoiding any conflict of interest. See www.realrate.ai.
+This reproduces the graph at the top of this page — a simplified version of the
+[education example](https://github.com/realrate/Causing/blob/develop/docs/education.md) with real data:
 
-When starting `python -m causing.examples example` after cloning / downloading the Causing repository you will find the results  in the _output_ folder. The results are saved in SVG files. The IME files show the individual mediation effects graphs for the respective individual.
+```python
+from pathlib import Path
 
-See `causing/examples` for the code generating some examples.
+import numpy as np
+from sympy import symbols
 
-## Start your Model
+import causing.graph
+from causing import Model
 
-To start your model, you have to provide the following information, as done in the example code below:
+# 1. Your model: the equations in order of computation
+FatherEdu, Ability, Education, Wage = symbols(["FatherEdu", "Ability", "Education", "Wage"])
+m = Model(
+    xvars=[FatherEdu, Ability],          # observed causes
+    yvars=[Education, Wage],             # caused variables, in order of computation
+    equations=(
+        11.8 + 0.1 * FatherEdu,          # Education in years of schooling
+        Education + Ability - 5,         # Wage in dollars per hour
+    ),
+    final_var=Wage,                      # the result to explain
+)
 
-- Define all your model variables as SymPy symbols.
-- Note that in Sympy some operators are special, e.g. Max() instead of max().
-- Provide the model equations in topological order, that is, in order of computation.
-- Then the model is specified with:
-    - _xvars_: exogenous variables
-    - _yvars_: endogenous variables in topological order
-    - _equations_: previously defined equations
-    - _final_var_: the final variable of interest used for mediation effects
+# 2. Your data: 17,919 observations of young U.S. workers (NLSY), one column per observation
+url = "https://raw.githubusercontent.com/realrate/Causing/develop/causing/examples/input/education.csv"
+data = np.loadtxt(url, delimiter=",").reshape(-1, 10).T
+xdat = data[[7, 5]]                      # father's education, ability (test score)
 
-## 1. A Simple Example
+# 3. Your answer: the effects for every observation, the graph for observation no. 164
+effects = m.calc_effects(xdat)
+graphs = causing.graph.annotated_graphs(m, effects, ids=[str(i) for i in range(xdat.shape[1])])
+causing.graph.create_graphs([g for g in graphs if g.graph["id"] == "164"], Path("output"))
+```
 
-Assume a model defined by the equation system:
+The graph is written as SVG file `output/IME_164.svg`. Worker no. 164 has a father with 17 years of
+schooling (average: 11.7), which adds **+0.53 $/h** via his own education, but a low test score costs
+**−0.99 $/h** — in total he earns **0.46 $/h less** than the average.
 
-Y<sub>1</sub> = X<sub>1</sub>
+## How it works
 
-Y<sub>2</sub> = X<sub>2</sub> + 2 * Y<sub>1</sub><sup>2</sup>
+For each observation, Causing sets one variable at a time to its average value and recomputes the whole
+equation system — all downstream variables adjust. The resulting change of the final variable is the
+**total effect** of that variable for this observation. This is an intervention in the sense of Pearl's
+do-calculus; for small changes it corresponds to the total derivative used in the
+[2020 paper](https://doi.org/10.13140/RG.2.2.31524.83848).
 
-Y<sub>3</sub> = Y<sub>1</sub> + Y<sub>2</sub>.
+- **Node values** show the total effect of a variable on the final variable of interest.
+- **Edge values** split this total effect over the outgoing edges: these are the **mediation effects**.
+  Outgoing edges sum up to the node value; incoming edges do not.
+- All effects are measured relative to the average of all observations, so every observation can be
+  benchmarked against the average.
 
-This gives the following graphs. Some notes to understand them:
+The graph combining total and mediation effects is called the **Individual Mediation Effects (IME)** graph.
 
-- The data used consists of 200 observations. They are available for the x variables X<sub>1</sub> and X<sub>2</sub> with mean(X<sub>1</sub>) = 3 and mean(X<sub>2</sub>) = 2. Variables Y<sub>1</sub> and Y<sub>2</sub> are assumed to be latent / unobserved. Y<sub>3</sub> is assumed to be manifest / observed. Therefore, 200 observations are available for Y<sub>3</sub>.
+| Causing is | Causing is NOT |
+| --- | --- |
+| ✅ causal model given | ❌ causal search / discovery |
+| ✅ DAG — directed acyclic graph | ❌ cyclic, undirected, or bidirected graph |
+| ✅ structural model | ❌ reduced model |
+| ✅ small and big data | ❌ big data requirement |
 
-- To allow for benchmark comparisons, each individual effect is measured with respect to the mean of all observations. 
+The most important restriction is that you need to specify the causal model, i.e. the causal ordering.
+Exogenous variables are assumed to be observed and deterministic; many endogenous variables may be
+unobserved.
 
-- Nodes and edges are colored, showing positive (_green_) and negative (_red_) effects they have on the final variable Y<sub>3</sub>.
+## Examples
 
-- Individual effects are based on the given model. For each individual, however, its _own_ exogenous data is put into the given graph function to yield the corresponding endogenous values. The effects are computed at this individual point. Individual effects are shown below just for individual no. 1 out of the 200 observations. 
+The wage model at the top of this page is a simplified version of the education example (two of its three
+equations, same coefficients). All examples are in
+[causing/examples/models.py](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py).
+After cloning the repository, run any of them with `python -m causing.examples <name>`; the graphs are
+written as SVG files to the `output` folder.
 
-- Total effects are shown below in the nodes and they are split up over the outgoing edges yielding the Mediation effects shown on the edges. Note, however, that just outgoing edges sum up to the node value, incoming edges do not. All effects are effects just on the final variable of interest, assumed here to be Y<sub>3</sub>.
+| Example | What it shows | Name |
+| --- | --- | --- |
+| [Simple model](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py#L16-L36) | latent variables, nonlinear mediation chain (below) | `example` |
+| [Education and wages](https://github.com/realrate/Causing/blob/develop/docs/education.md) | real-world data: wages of young American workers | `education` |
+| [Direct observation](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py#L39-L55) | single equation, no latent variables | `example2` |
+| [Opposing effects](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py#L58-L76) | a positive and a negative path that partly cancel | `example3` |
+| [Kink at zero](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py#L163-L175) | `Max(X, 0)` — non-smooth functions | `heaviside` |
 
-![Individual Mediation Effects (IME)](https://github.com/realrate/Causing/raw/develop/images_readme/IME_1.svg)
+### Example 1: a simple model
 
-As you can see in the right-most graph for the individual mediation effects (IME), there is one green path starting at X<sub>1</sub> passing through Y<sub>1</sub>, Y<sub>2</sub>, and finally ending in Y<sub>3</sub>. This means that X<sub>1</sub> is the main cause for Y<sub>3</sub> taking on a value above average with its effect on Y<sub>3</sub> being +29.81. However, this positive effect is slightly reduced by X<sub>2</sub>. In total, accounting for all exogenous and endogenous effects, Y<sub>3</sub> is +27.07 above average. You can understand at one glance why Y<sub>3</sub> is above average for individual no. 1.
+```text
+Y1 = X1
+Y2 = X2 + 2 · Y1²
+Y3 = Y1 + Y2          (final variable of interest)
+```
 
-You can find the full source code for this example [here](https://github.com/realrate/Causing/blob/develop/causing/examples/models.py#L16-L45).
+The data consists of 200 observations with mean(X<sub>1</sub>) = 3 and mean(X<sub>2</sub>) = 2.
+Y<sub>1</sub> and Y<sub>2</sub> are latent (unobserved), Y<sub>3</sub> is observed.
 
-## 2. Application to Education and Wages
+The graph at the top of this page shows observation no. 1. There is one green path from X<sub>1</sub>
+through Y<sub>1</sub> and Y<sub>2</sub> to Y<sub>3</sub>: X<sub>1</sub> is the main cause for
+Y<sub>3</sub> being above average, with an effect of **+29.8**. This is slightly reduced by X<sub>2</sub>
+(−0.968). In total, Y<sub>3</sub> is **+27.1** above average. (In nonlinear models the effects need not
+add up exactly — here because of the Y<sub>1</sub>² term.) You understand at one glance why.
 
-To dig a bit deeper, here we have a real-world example from social sciences. We analyze how the wage earned by young American workers is determined by their educational attainment, family characteristics, and test scores.
+### Example 2: education and wages
 
-This 5-minute introductory video gives a short overview of Causing and includes this real data example: See [Causing Introduction Video](https://youtu.be/GJLsjSZOk2w "Causing_Introduction_Video").
+A real-world example from social sciences: how the wage earned by young American workers is determined
+by their educational attainment, family characteristics, and test scores. The data are from Koop and
+Tobias (2004) — 17,919 observations of 2,178 individuals from the National Longitudinal Survey of Youth
+(NLSY). The graph below explains the wage of observation no. 32: an above-average father's education
+raises his own education and thus the wage, while the age-driven potential experience lowers it.
 
-See here for a detailed analysis of the Education and Wages example: [An Application of Causing: Education and Wages](docs/education.md).
+<p align="center">
+  <img src="https://github.com/realrate/Causing/raw/develop/images_education/IME_32.svg" alt="Individual Mediation Effects graph for observation no. 32 in the education example" width="640">
+</p>
 
-## 3. Application to Insurance Ratings
+- 🎬 5-minute introductory video: [Causing Introduction Video](https://youtu.be/GJLsjSZOk2w)
+- 📄 Detailed analysis: [Example: Education and Wages](https://github.com/realrate/Causing/blob/develop/docs/education.md)
 
-The Causing approach and its formulas together with an application are given in:
+### Example 3: insurance ratings
 
-> Bartel, Holger (2020), "Causal Analysis - With an Application to Insurance Ratings"
-DOI: 10.13140/RG.2.2.31524.83848
-https://www.researchgate.net/publication/339091133
-
-Note that in this early paper the mediation effects on the final variable of interest are called final effects. Also, while the current Causing version just uses numerically computed effects, that paper uses closed formulas.
-
-The paper proposes simple linear algebra formulas for the causal analysis of equation systems. The effect of one variable on another is the total derivative. It is extended to endogenous system variables. These total effects are identical to the effects used in graph theory and its do-calculus. Further, mediation effects are defined, decomposing the total effect of one variable on a final variable of interest over all its directly caused variables. This allows for an easy but in-depth causal and mediation analysis. 
-
-The equation system provided by the user is represented as a structural neural network (SNN). The network's nodes are represented by the model variables and its edge weights are given by the effects. Unlike classical deep neural networks, we follow a sparse and 'small data' approach. This new methodology is applied to the financial strength ratings of insurance companies. 
-
-> **Keywords:** total derivative, graphical effect, graph theory, do-Calculus, structural neural network, linear Simultaneous Equations Model (SEM), Structural Causal Model (SCM), insurance rating
+RealRate uses Causing to rate the financial strength of insurance companies and to explain each rating —
+which balance sheet and income figures drive a company's rating up or down. The method is introduced in
+Bartel (2020), where the equation system is represented as a sparse *structural neural network* whose
+nodes are the model variables and whose edge weights are the effects; see the
+[publications](#publications).
 
 ## Award
 
-RealRate's AI software _Causing_ is a winner of the PyTorch AI Hackathon.
+<p align="center">
+  <a href="https://pytorch.org/blog/announcing-the-winners-of-the-2020-global-pytorch-summer-hackathon/">
+    <img src="https://github.com/realrate/Causing/raw/develop/images_readme/causing_award_pytorch_hackathon_2020.svg" alt="3rd place, Responsible AI Development Tools, Global PyTorch Summer Hackathon 2020" width="100%">
+  </a>
+</p>
 
-<img src="https://github.com/realrate/Causing/raw/develop/images_readme/RealRate_AI_Software_Winner.png">
+Causing won **3rd place in the category Responsible AI Development Tools** at the **Global PyTorch Summer
+Hackathon 2020** — among more than 2,500 participants from 114 countries
+([announcement](https://pytorch.org/blog/announcing-the-winners-of-the-2020-global-pytorch-summer-hackathon/),
+[project page](https://devpost.com/software/realrate-explainable-ai-for-company-ratings)). The
+prize-winning version was written single-handedly by Holger Bartel — an economist and data scientist, not
+a professional software developer, and in the days before AI coding assistants.
 
-We are excited to be a winner of the PyTorch AI Hackathon 2020 in the Responsible AI category. This is quite an honor given that more than 2,500 teams submitted their projects.
+At that time, Causing used PyTorch to estimate the model parameters. Since 2022, parameter estimation is
+part of RealRate's rating engine, and the open-source library concentrates on what makes Causing unique:
+the causal interpretation of a given model. This needs only the standard scientific Python stack, so
+Causing stays small and easy to install — and you can plug in parameters estimated with PyTorch or any
+other tool.
 
-[devpost.com/software/realrate-explainable-ai-for-company-ratings](https://devpost.com/software/realrate-explainable-ai-for-company-ratings "devpost.com/software/realrate-explainable-ai-for-company-ratings").
+## Publications
 
-## GitHub Star History
+Publications on Causing and its application to insurance ratings:
 
-[star-history.com](https://www.star-history.com/#realrate/Causing&Date)
-![star-history-2025327](https://github.com/user-attachments/assets/67271706-0534-4b97-b9da-7fe502f1d94a)
+- Bartel, H. (2020). *Causal Analysis — With an Application to Insurance Ratings.*
+  DOI: [10.13140/RG.2.2.31524.83848](https://doi.org/10.13140/RG.2.2.31524.83848) ·
+  [ResearchGate](https://www.researchgate.net/publication/339091133)
+- Bartel, H. (2020). *Explainable Artificial Intelligence (XAI) in Ratings.* Talk, KI Community Meetup.
+  [ResearchGate](https://www.researchgate.net/publication/344992217)
+- Bartel, H., Kraft, M., & Leidner, J. L. (2023). Erklärbare Künstliche Intelligenz am Beispiel von
+  Ratings deutscher Lebensversicherungsunternehmen [in German]. *Zeitschrift für die gesamte
+  Versicherungswissenschaft*, 112, 3–32. DOI: [10.3790/zverswiss.2023.04.Bartel.etal](https://doi.org/10.3790/zverswiss.2023.04.Bartel.etal)
+- Bartel, H., Kraft, M., & Leidner, J. L. (2023). Erklärbare Künstliche Intelligenz und Geschäftsmodell
+  am Beispiel von Unternehmensratings [in German]. In L. Heim & S. Gerth (Eds.), *Entrepreneurship der
+  Zukunft*. Springer Gabler. DOI: [10.1007/978-3-658-42060-4_8](https://doi.org/10.1007/978-3-658-42060-4_8)
 
-## Contact
+More publications: [realrate.ai/scientific-publications](https://realrate.ai/scientific-publications)
 
-Dr. Holger Bartel  
-RealRate  
-Cecilienstr. 14, D-12307 Berlin  
-[holger.bartel@realrate.ai](mailto:holger.bartel@realrate.ai?subject=[Causing])  
-Phone: +49 160 957 90 844  
-[realrate.ai](https://realrate.ai)  
-[drbartel.com](https://drbartel.com)  
+### Further reading
+
+Causing builds on the classical literature on path analysis, structural equation models, and causal
+mediation analysis:
+
+- Wright, S. (1921). Correlation and Causation. *Journal of Agricultural Research*, 20(7), 557–585.
+- Wright, S. (1934). The Method of Path Coefficients. *Annals of Mathematical Statistics*, 5(3), 161–215.
+  DOI: [10.1214/aoms/1177732676](https://doi.org/10.1214/aoms/1177732676)
+- Baron, R. M., & Kenny, D. A. (1986). The Moderator–Mediator Variable Distinction in Social
+  Psychological Research. *Journal of Personality and Social Psychology*, 51(6), 1173–1182.
+  DOI: [10.1037/0022-3514.51.6.1173](https://doi.org/10.1037/0022-3514.51.6.1173)
+- Bollen, K. A. (1989). *Structural Equations with Latent Variables.* Wiley.
+  DOI: [10.1002/9781118619179](https://doi.org/10.1002/9781118619179)
+- Robins, J. M., & Greenland, S. (1992). Identifiability and Exchangeability for Direct and Indirect
+  Effects. *Epidemiology*, 3(2), 143–155. DOI: [10.1097/00001648-199203000-00013](https://doi.org/10.1097/00001648-199203000-00013)
+- Pearl, J. (2001). Direct and Indirect Effects. *Proceedings of the 17th Conference on Uncertainty in
+  Artificial Intelligence (UAI)*, 411–420.
+- Koop, G., & Tobias, J. L. (2004). Learning about Heterogeneity in Returns to Schooling. *Journal of
+  Applied Econometrics*, 19(7), 827–849. DOI: [10.1002/jae.744](https://doi.org/10.1002/jae.744)
+- Pearl, J. (2009). *Causality: Models, Reasoning, and Inference* (2nd ed.). Cambridge University Press.
+  DOI: [10.1017/CBO9780511803161](https://doi.org/10.1017/CBO9780511803161)
+- Imai, K., Keele, L., & Tingley, D. (2010). A General Approach to Causal Mediation Analysis.
+  *Psychological Methods*, 15(4), 309–334. DOI: [10.1037/a0020761](https://doi.org/10.1037/a0020761)
+- VanderWeele, T. J. (2015). *Explanation in Causal Inference: Methods for Mediation and Interaction.*
+  Oxford University Press.
+
+## Citation
+
+If you use Causing in your research, please cite:
+
+```bibtex
+@techreport{bartel2020causal,
+  author = {Bartel, Holger},
+  title  = {Causal Analysis -- With an Application to Insurance Ratings},
+  year   = {2020},
+  doi    = {10.13140/RG.2.2.31524.83848}
+}
+```
+
+## Contributing
+
+Contributions are welcome! Please open an [issue](https://github.com/realrate/Causing/issues) or a pull
+request. See [docs/contributing.md](https://github.com/realrate/Causing/blob/develop/docs/contributing.md)
+for the development setup, and the [releases](https://github.com/realrate/Causing/releases) for the change
+history.
+
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=realrate/Causing&type=Date)](https://www.star-history.com/#realrate/Causing&Date)
+
+## License and contact
+
+Causing is free software written in Python 3 and available under the
+[MIT license](https://github.com/realrate/Causing/blob/develop/LICENSE.md). It is developed by
+[RealRate](https://realrate.ai), an AI rating agency aiming to re-invent the rating market by using AI,
+interpretability, and avoiding any conflict of interest.
+
+Dr. Holger Bartel — [holger.bartel@realrate.ai](mailto:holger.bartel@realrate.ai?subject=[Causing]) —
+[drbartel.com](https://drbartel.com)

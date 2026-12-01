@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+<rect width="960" height="520" rx="22" fill="#f6f8fa"/>
+<g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect x="24" y="24" width="440" height="472" rx="18" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+  <circle cx="68" cy="72" r="22" fill="#75cf73"/><text x="68" y="81" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">1</text>
+  <text x="102" y="82" font-size="30" font-weight="700" fill="#1f2328">Your model</text>
+  <text x="48" y="138" font-size="21" fill="#59636e">Write down how the variables</text>
+  <text x="48" y="164" font-size="21" fill="#59636e">cause each other:</text>
+  <rect x="48" y="186" width="392" height="112" rx="12" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="20" fill="#1f2328">
+    <text x="66" y="231">Education = 11.8 + 0.1·FatherEdu</text>
+    <text x="66" y="273">Wage = Education + Ability − 5</text>
+  </g>
+  <text x="48" y="340" font-size="21" fill="#59636e">…and add your data:</text>
+  <text x="48" y="368" font-size="21" fill="#59636e">17,919 observations of young</text>
+  <text x="48" y="396" font-size="21" fill="#59636e">U.S. workers (NLSY survey).</text>
+  <text x="48" y="440" font-size="18" fill="#59636e">Wage in dollars per hour; FatherEdu</text>
+  <text x="48" y="464" font-size="18" fill="#59636e">in years of schooling.</text>
+  <text x="506" y="224" text-anchor="middle" font-size="16" font-weight="800" fill="#2f7d32">Causing</text>
+  <path d="M470,250 L508,250 L508,232 L542,260 L508,288 L508,270 L470,270 Z" fill="#75cf73"/>
+  <rect x="548" y="24" width="388" height="472" rx="18" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+  <circle cx="592" cy="72" r="22" fill="#75cf73"/><text x="592" y="81" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">2</text>
+  <text x="626" y="82" font-size="30" font-weight="700" fill="#1f2328">Your answer</text>
+  <g font-size="17" fill="#59636e">
+    <rect x="574" y="456" width="16" height="16" rx="4" fill="#75cf73"/><text x="596" y="470">up</text>
+    <rect x="636" y="456" width="16" height="16" rx="4" fill="#ff7973"/><text x="658" y="470">down</text>
+    <rect x="716" y="456" width="16" height="16" rx="4" fill="#EEEEEE" stroke="#bbb"/><text x="738" y="470">small</text>
+    <text x="800" y="470">thick = strong</text>
+  </g>
+</g>
+<svg x="591" y="115" width="302" height="320" viewBox="-12.0 -12.0 307.5 326.0" preserveAspectRatio="xMidYMid meet">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 298)">
+<title>%3</title>
+<rect x="-16" y="-310.0" width="307.5" height="326.0" rx="14" fill="#ffffff"/>
+<!-- FatherEdu -->
+<g id="node1" class="node">
+<title>FatherEdu</title>
+<path fill="#bde7bd" stroke="#444444" d="M96,-294C96,-294 12,-294 12,-294 6,-294 0,-288 0,-282 0,-282 0,-241 0,-241 0,-235 6,-229 12,-229 12,-229 96,-229 96,-229 102,-229 108,-235 108,-241 108,-241 108,-282 108,-282 108,-288 102,-294 96,-294"/>
+<text text-anchor="middle" x="54" y="-275" font-family="Helvetica,sans-Serif" font-size="15.00">Father&#39;s</text>
+<text text-anchor="middle" x="54" y="-258" font-family="Helvetica,sans-Serif" font-size="15.00">education</text>
+<text text-anchor="middle" x="54" y="-241" font-family="Helvetica,sans-Serif" font-size="15.00">0.529</text>
+</g>
+<!-- Education -->
+<g id="node2" class="node">
+<title>Education</title>
+<path fill="#bde7bd" stroke="#444444" d="M96,-162.5C96,-162.5 12,-162.5 12,-162.5 6,-162.5 0,-156.5 0,-150.5 0,-150.5 0,-126.5 0,-126.5 0,-120.5 6,-114.5 12,-114.5 12,-114.5 96,-114.5 96,-114.5 102,-114.5 108,-120.5 108,-126.5 108,-126.5 108,-150.5 108,-150.5 108,-156.5 102,-162.5 96,-162.5"/>
+<text text-anchor="middle" x="54" y="-143.5" font-family="Helvetica,sans-Serif" font-size="15.00">Education</text>
+<text text-anchor="middle" x="54" y="-126.5" font-family="Helvetica,sans-Serif" font-size="15.00">0.529</text>
+</g>
+<!-- FatherEdu&#45;&gt;Education -->
+<g id="edge1" class="edge">
+<title>FatherEdu&#45;&gt;Education</title>
+<path fill="none" stroke="#aad3aa" stroke-width="8" d="M54,-228.71C54,-209.93 54,-186.34 54,-168.13"/>
+<polygon fill="#aad3aa" stroke="#aad3aa" stroke-width="8" points="57.5,-167.67 54,-162.67 50.5,-167.67 57.5,-167.67"/>
+<text text-anchor="middle" x="82" y="-196.6" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#333333"> &#160;&#160;&#160;0.529</text>
+</g>
+<!-- Wage -->
+<g id="node3" class="node">
+<title>Wage</title>
+<path fill="#ffc7ad" stroke="#444444" d="M163.5,-48C163.5,-48 106.5,-48 106.5,-48 100.5,-48 94.5,-42 94.5,-36 94.5,-36 94.5,-12 94.5,-12 94.5,-6 100.5,0 106.5,0 106.5,0 163.5,0 163.5,0 169.5,0 175.5,-6 175.5,-12 175.5,-12 175.5,-36 175.5,-36 175.5,-42 169.5,-48 163.5,-48"/>
+<text text-anchor="middle" x="135" y="-29" font-family="Helvetica,sans-Serif" font-size="15.00">Wage</text>
+<text text-anchor="middle" x="135" y="-12" font-family="Helvetica,sans-Serif" font-size="15.00">&#45;0.463</text>
+</g>
+<!-- Education&#45;&gt;Wage -->
+<g id="edge2" class="edge">
+<title>Education&#45;&gt;Wage</title>
+<path fill="none" stroke="#aad3aa" stroke-width="8" d="M68.72,-114.35C77.28,-101.16 88.44,-84.44 99,-70 103.32,-64.09 108.11,-57.89 112.74,-52.04"/>
+<polygon fill="#aad3aa" stroke="#aad3aa" stroke-width="8" points="115.54,-54.15 115.92,-48.06 110.07,-49.78 115.54,-54.15"/>
+<text text-anchor="middle" x="127" y="-73.6" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#333333"> &#160;&#160;&#160;0.529</text>
+</g>
+<!-- Ability -->
+<g id="node4" class="node">
+<title>Ability</title>
+<path fill="#ff7973" stroke="#444444" d="M263.5,-171C263.5,-171 170.5,-171 170.5,-171 164.5,-171 158.5,-165 158.5,-159 158.5,-159 158.5,-118 158.5,-118 158.5,-112 164.5,-106 170.5,-106 170.5,-106 263.5,-106 263.5,-106 269.5,-106 275.5,-112 275.5,-118 275.5,-118 275.5,-159 275.5,-159 275.5,-165 269.5,-171 263.5,-171"/>
+<text text-anchor="middle" x="217" y="-152" font-family="Helvetica,sans-Serif" font-size="15.00">Ability</text>
+<text text-anchor="middle" x="217" y="-135" font-family="Helvetica,sans-Serif" font-size="15.00">(test score)</text>
+<text text-anchor="middle" x="217" y="-118" font-family="Helvetica,sans-Serif" font-size="15.00">&#45;0.992</text>
+</g>
+<!-- Ability&#45;&gt;Wage -->
+<g id="edge3" class="edge">
+<title>Ability&#45;&gt;Wage</title>
+<path fill="none" stroke="#ff7973" stroke-width="12" d="M193.94,-105.86C181.73,-89.11 166.88,-68.73 155.13,-52.62"/>
+<polygon fill="#ff7973" stroke="#ff7973" stroke-width="12" points="159.1,-49.15 151.91,-48.2 150.61,-55.33 159.1,-49.15"/>
+<text text-anchor="middle" x="206.5" y="-73.6" font-family="Helvetica,sans-Serif" font-size="13.00" fill="#333333"> &#160;&#160;&#160;&#45;0.992</text>
+</g>
+</g>
+</svg>
+
+</svg>
