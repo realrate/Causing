@@ -119,6 +119,7 @@ class Model:
             yhat_mean = np.mean(yhat, axis=1)
         if xdat_mean is None:
             xdat_mean = np.mean(xdat, axis=1)
+        xdat_dtype = np.result_type(xdat, np.asarray(xdat_mean))
         tau = xdat.shape[1]
         exj = np.full([len(self.xvars), tau], float("NaN"))
         eyx = np.full([tau, len(self.yvars), len(self.xvars)], float("NaN"))
@@ -127,7 +128,7 @@ class Model:
                 # Without path to final_var, there is no effect on final_var
                 continue
 
-            fixed_xdat = xdat.copy()
+            fixed_xdat = xdat.astype(xdat_dtype, copy=True)
             fixed_xdat[xind, :] = xdat_mean[xind]
             fixed_yhat = self.compute(fixed_xdat)
             exj[xind, :] = yhat[self.final_ind] - fixed_yhat[self.final_ind]

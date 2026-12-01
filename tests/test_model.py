@@ -172,6 +172,27 @@ class TestModelCalcEffects(unittest.TestCase):
         self.assertFalse(np.all(np.isnan(effects["xnodeeffects"])))
         self.assertFalse(np.all(np.isnan(effects["ynodeeffects"])))
 
+    def test_calc_effects_integer_xdat(self):
+        """Test that integer xdat does not truncate fractional means."""
+        from sympy import Max
+
+        X1, Y1 = symbols(["X1", "Y1"])
+        m = Model(xvars=[X1], yvars=[Y1], equations=(X1,), final_var=Y1)
+        xdat_int = np.array([[0, 1]])
+        eff_int = m.calc_effects(xdat_int)
+        eff_float = m.calc_effects(xdat_int.astype(float))
+
+        np.testing.assert_allclose(eff_int["xnodeeffects"], [[-0.5, 0.5]])
+        np.testing.assert_allclose(eff_int["xnodeeffects"], eff_float["xnodeeffects"])
+        np.testing.assert_allclose(eff_int["xedgeeffects"], eff_float["xedgeeffects"])
+
+        m_max = Model(xvars=[X1], yvars=[Y1], equations=(Max(X1, 0),), final_var=Y1)
+        xdat_heaviside = np.array([[-1, -2, 3, 4, 5, 6]])
+        eff_max = m_max.calc_effects(xdat_heaviside)
+        expected = np.array([[-2.5, -2.5, 0.5, 1.5, 2.5, 3.5]])
+        np.testing.assert_allclose(eff_max["xnodeeffects"], expected)
+        np.testing.assert_allclose(eff_max["xedgeeffects"][:, 0, 0], expected[0])
+
 
 class TestModelShrink(unittest.TestCase):
     """Test the Model.shrink method."""
