@@ -136,10 +136,8 @@ class TestModelWithParametricBias(unittest.TestCase):
     def test_model_with_constant_bias(self):
         """Test models with constant bias terms in equations.
 
-        Note: This test is skipped because constant equations are not
-        currently supported by the Model implementation.
+        Plain numbers as equations are supported since 2.6.0.
         """
-        self.skipTest("Constant equations not supported in current implementation")
 
         X1, X2, Y1, Y2 = symbols(["X1", "X2", "Y1", "Y2"])
 

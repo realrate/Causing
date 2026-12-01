@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """Create direct, total and mediation Graphviz graph from dot_str"""
+import logging
 import re
 import subprocess
-from typing import Iterable, Union
+from typing import Iterable, Optional, Union
 from itertools import chain
 from pathlib import Path
 from functools import cache
@@ -15,6 +16,8 @@ from causing import utils
 
 
 DOT_COMMAND = "dot"
+
+logger = logging.getLogger(__name__)
 
 
 @cache
@@ -31,10 +34,10 @@ def dot_version() -> list[int]:
 def fix_svg_scale(svg_code):
     """Work around graphviz SVG generation bug
 
-    Graphviz divides the numbers in the viewBox attribute by the scale instead
-    of multiplying it. We work around it my multiplying with the scale twice.
-    See https://github.com/realrate/RealRate-Private/issues/631
-    and https://gitlab.com/graphviz/graphviz/-/issues/1406
+    Graphviz before version 3 divides the numbers in the viewBox attribute by the
+    scale instead of multiplying them. We work around it by multiplying with the
+    scale twice. See https://gitlab.com/graphviz/graphviz/-/issues/1406
+    Not used by Causing itself any more; kept for backwards compatibility.
     """
     # find scaling factor
     scale_match = re.search(r"scale\(([0-9.]+)", svg_code)
@@ -58,30 +61,30 @@ def fix_svg_scale(svg_code):
     return svg_code.replace(orig_svg_tag, new_svg_tag)
 
 
-def save_graph(path: Path, graph_dot):
-    """Render graph as SVG"""
-
+def save_graph(path: Union[Path, str], graph_dot: str) -> None:
+    """Render the Graphviz DOT text `graph_dot` as SVG file at `path`."""
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-
-    # with open(path.stem + ".txt", "w") as file:
-    #     file.write(graph_dot)
-
     svg_code = subprocess.check_output(
         [DOT_COMMAND, "-Tsvg"], input=graph_dot, encoding="utf-8"
     )
-    # if dot_version()[0] < 3:
-    #     svg_code = fix_svg_scale(svg_code)
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write(svg_code)
 
 
 def annotated_graphs(
     m: Model,
     graph_json,
-    ids: Iterable[str] = None,
-    node_labels: dict[str, str] = {},
+    ids: Optional[Iterable[str]] = None,
+    node_labels: Optional[dict[str, str]] = None,
 ) -> Iterable[networkx.DiGraph]:
-    """Return DiGraphs with all information required to draw IME graphs"""
+    """Return one DiGraph per observation with all information to draw IME graphs.
+
+    `graph_json` is the result of `Model.calc_effects`. `ids` names the graphs
+    (default: "1", "2", ...); graphs are only created for as many ids as given.
+    `node_labels` maps variable names to display labels.
+    """
+    node_labels = node_labels or {}
     if ids is None:
         ids = [str(i + 1) for i in range(len(graph_json["xedgeeffects"]))]
     for graph_id, exj, eyj, eyx, eyy in zip(
@@ -125,6 +128,9 @@ def color(val, max_val, palette):
     val == -max_val will return palette[0]
     val == +max_val will return palette[-1]
     """
+    if max_val == 0:
+        # all effects are zero (e.g. an observation exactly at the average)
+        return palette[len(palette) // 2]
     zero_one_scale = (val + max_val) / (2 * max_val)
     ind = round(zero_one_scale * len(palette) - 0.5)
     clipped_ind = np.clip(round(ind), 0, len(palette) - 1)
@@ -140,9 +146,14 @@ GRAPH_OPTIONS_STR = """
 """
 
 
+def _quote(text: str) -> str:
+    """Escape double quotes for use inside a quoted Graphviz string."""
+    return str(text).replace('"', '\\"')
+
+
 def graph_to_dot(
     g: networkx.DiGraph,
-    invisible_edges={},
+    invisible_edges: Iterable[tuple[str, str]] = (),
     node_palette=NODE_PALETTE,
     edge_palette=EDGE_PALETTE,
     pen_width_palette=PEN_WIDTH_PALETTE,
@@ -150,11 +161,13 @@ def graph_to_dot(
     in_percent=False,
     min_sig_figures=3,
     cutoff=0.0001,
-):
+) -> str:
+    """Return the Graphviz DOT text of an IME graph created by `annotated_graphs`."""
     dot_str = "digraph {" + graph_options_str
     max_val = max(
         [abs(data["effect"]) for _, data in g.nodes(data=True)]
-        + [abs(data["effect"]) for _, _, data in g.edges(data=True)]
+        + [abs(data["effect"]) for _, _, data in g.edges(data=True)],
+        default=0,
     )
 
     for node, data in g.nodes(data=True):
@@ -163,9 +176,9 @@ def graph_to_dot(
             min_sig_figures,
             percent=in_percent,
         )
-        label = data.get("label", node).replace("\n", r"\n") + r"\n" + eff_str
+        label = _quote(data.get("label", node)).replace("\n", r"\n") + r"\n" + eff_str
         col_str = color(data["effect"], max_val, palette=node_palette)
-        dot_str += f'    "{node}"[label = "{label}" fillcolor="{col_str}"]\n'
+        dot_str += f'    "{_quote(node)}"[label = "{label}" fillcolor="{col_str}"]\n'
 
     for from_node, to_node, data in g.edges(data=True):
         eff_str = utils.fmt_min_sig(
@@ -176,12 +189,13 @@ def graph_to_dot(
         col_str = color(data["effect"], max_val, palette=edge_palette)
         penwidth = color(data["effect"], max_val, palette=pen_width_palette)
         dot_str += (
-            f'    "{from_node}" -> "{to_node}" [label="{eff_str}" color="{col_str}" penwidth="{penwidth}", '
+            f'    "{_quote(from_node)}" -> "{_quote(to_node)}" '
+            f'[label="{eff_str}" color="{col_str}" penwidth="{penwidth}", '
             f"arrowsize=0.5]\n"
         )
 
     for from_node, to_node in invisible_edges:
-        dot_str += f'    "{from_node}" -> "{to_node}" [style = "invisible", arrowhead="none"]\n'
+        dot_str += f'    "{_quote(from_node)}" -> "{_quote(to_node)}" [style = "invisible", arrowhead="none"]\n'
 
     dot_str += "}"
     return dot_str
@@ -189,16 +203,19 @@ def graph_to_dot(
 
 def create_graphs(
     graphs: Iterable[networkx.DiGraph], output_dir: Union[Path, str], **kwargs
-):
+) -> None:
+    """Write IME_<id>.svg and IME_<id>.dot for each graph into `output_dir`.
+
+    Keyword arguments are passed to `graph_to_dot`.
+    """
     output_dir = Path(output_dir)
     for g in graphs:
         filename = f"IME_{g.graph['id']}.svg"
-        print("Create", filename)
+        logger.info("Create %s", filename)
         dot_str = graph_to_dot(g, **kwargs)
         save_graph(output_dir / filename, dot_str)
-        # save the dot string
         dot_path = output_dir / f"IME_{g.graph['id']}.dot"
-        with open(dot_path, "w") as f:
+        with open(dot_path, "w", encoding="utf-8") as f:
             f.write(dot_str)
 
 
