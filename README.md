@@ -183,11 +183,15 @@ Y3 = Y1 + Y2          (final variable of interest)
 The data consists of 200 observations with mean(X<sub>1</sub>) = 3 and mean(X<sub>2</sub>) = 2.
 Y<sub>1</sub> and Y<sub>2</sub> are latent (unobserved), Y<sub>3</sub> is observed.
 
-The graph at the top of this page shows observation no. 1. There is one green path from X<sub>1</sub>
+The graph below shows observation no. 1. There is one green path from X<sub>1</sub>
 through Y<sub>1</sub> and Y<sub>2</sub> to Y<sub>3</sub>: X<sub>1</sub> is the main cause for
 Y<sub>3</sub> being above average, with an effect of **+29.8**. This is slightly reduced by X<sub>2</sub>
 (−0.968). In total, Y<sub>3</sub> is **+27.1** above average. (In nonlinear models the effects need not
 add up exactly — here because of the Y<sub>1</sub>² term.) You understand at one glance why.
+
+<p align="center">
+  <img src="https://github.com/realrate/Causing/raw/develop/images_readme/IME_1.svg" alt="Individual Mediation Effects graph for observation no. 1 of the simple example" width="420">
+</p>
 
 ### Example 2: education and wages
 

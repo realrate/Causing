@@ -21,8 +21,11 @@ environment:
 ```sh
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"          # causing plus the development tools
+pip install -e ".[dev]"          # causing plus pre-commit
 ```
+
+The tests and examples draw graphs, so [Graphviz](https://graphviz.org/download/) must be installed as
+well (e.g. `apt install graphviz`, `brew install graphviz` or `conda install graphviz`).
 
 ## Everyday commands
 
