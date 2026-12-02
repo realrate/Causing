@@ -93,6 +93,48 @@ class TestInputChecks(unittest.TestCase):
             m.compute(np.array([[1.0, 2.0]])), [[5.0, 5.0], [6.0, 7.0]]
         )
 
+    def test_parameter_named_like_variable_raises(self):
+        X1, Y1 = symbols(["X1", "Y1"])
+        with self.assertRaisesRegex(ValueError, "also used as variables"):
+            Model(
+                xvars=[X1],
+                yvars=[Y1],
+                equations=(X1 + 1,),
+                final_var=Y1,
+                parameters={"X1": 1.0},
+            )
+
+    def test_parameter_order_change_after_compute_keeps_binding(self):
+        # Values are bound by name, not by the current order of the dict
+        # (until 2.6.0 reordering silently swapped a and b).
+        X1, Y1, a, b = symbols(["X1", "Y1", "a", "b"])
+        m = Model(
+            xvars=[X1],
+            yvars=[Y1],
+            equations=(a * X1 - b,),
+            final_var=Y1,
+            parameters={"a": 2.0, "b": 10.0},
+        )
+        xdat = np.array([[1.0]])
+        np.testing.assert_allclose(m.compute(xdat), [[-8.0]])
+        m.parameters["a"] = m.parameters.pop("a")  # now ordered b, a
+        np.testing.assert_allclose(m.compute(xdat), [[-8.0]])
+        np.testing.assert_allclose(m.compute(xdat, parameters={"b": 0.0}), [[2.0]])
+
+    def test_parameter_removed_after_compute_raises(self):
+        X1, Y1, a, b = symbols(["X1", "Y1", "a", "b"])
+        m = Model(
+            xvars=[X1],
+            yvars=[Y1],
+            equations=(a * X1 - b,),
+            final_var=Y1,
+            parameters={"a": 2.0, "b": 10.0},
+        )
+        m.compute(np.array([[1.0]]))
+        del m.parameters["b"]
+        with self.assertRaisesRegex(ValueError, "missing values"):
+            m.compute(np.array([[1.0]]))
+
 
 class TestReadmeQuickstart(unittest.TestCase):
     """The quickstart in README.md must run (with the data file of the repository)."""

@@ -30,6 +30,10 @@ class Model:
     ndim: int = field(init=False)
     mdim: int = field(init=False)
     graph: networkx.DiGraph = field(init=False)
+    # parameter order used when compiling _model_lam
+    _lam_parameter_names: list[str] = field(
+        init=False, default_factory=list, repr=False, compare=False
+    )
 
     def __post_init__(self):
         # If sympy.Symbols are passed in, convert to string
@@ -46,8 +50,9 @@ class Model:
         )
         self._check_inputs()
 
-        # Build the graph in a fixed order (x variables, then y variables), so that
-        # the generated graphs do not depend on Python's hash randomization.
+        # Build the graph in a fixed order (equation by equation, inputs sorted by
+        # their position in vars), so that the generated graphs do not depend on
+        # Python's hash randomization.
         position = {var: i for i, var in enumerate(self.vars)}
         self.graph = networkx.DiGraph()
         for yvar, eq in zip(self.yvars, self.equations):
@@ -73,6 +78,11 @@ class Model:
         if set(self.xvars) & set(self.yvars):
             raise ValueError(
                 f"variables used as xvar and yvar: {sorted(set(self.xvars) & set(self.yvars))}"
+            )
+        clashes = set(self.parameters) & (set(self.xvars) | set(self.yvars))
+        if clashes:
+            raise ValueError(
+                f"parameter names also used as variables: {sorted(clashes)}"
             )
         if self.final_var not in self.yvars:
             raise ValueError(f"final_var {self.final_var!r} must be one of the yvars")
@@ -123,14 +133,20 @@ class Model:
                 f"the model has {sorted(self.parameters)}"
             )
         parameters = self.parameters | (parameters or {})
-        parameter_values = list(parameters.values())
+        model_lam = self._model_lam
+        # Pass the values in the order the equations were compiled with, not in
+        # the (possibly changed) order of self.parameters.
+        missing = [n for n in self._lam_parameter_names if n not in parameters]
+        if missing:
+            raise ValueError(f"missing values for parameters {missing}")
+        parameter_values = [parameters[n] for n in self._lam_parameter_names]
 
         yhat = np.full((self.ndim, tau), np.nan)
         # Inputs of all equations: x rows followed by y rows. y rows are filled in
         # as they are computed; rows not yet computed stay NaN.
         inputs = np.vstack([xdat, yhat])
 
-        for i, eq in enumerate(self._model_lam):
+        for i, eq in enumerate(model_lam):
             if fixed_yind == i:
                 yhat[i, :] = fixed_yval
                 inputs[self.mdim + i, :] = yhat[i, :]
@@ -242,7 +258,8 @@ class Model:
     def _model_lam(self) -> Sequence[Callable]:
         """Create lambdified equations with NumPy-compatible functions."""
         lambdas = []
-        ordered_vars = self.vars + list(self.parameters.keys())
+        self._lam_parameter_names = list(self.parameters.keys())
+        ordered_vars = self.vars + self._lam_parameter_names
 
         # Define placeholder for vectorized max function
         vectorized_max = sympy.Function("vectorized_max")
